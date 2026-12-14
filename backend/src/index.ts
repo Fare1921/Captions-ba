@@ -24,7 +24,7 @@ app.get("/api/users", async (req, res) => {
 
 // POST /api/users -> create a user from { name, role }
 app.post("/api/users", async (req, res) => {
-  const { name, role } = req.body;
+  const { name, role } = req.body ?? {};
 
   if (typeof name !== "string" || name.trim().length < 2) {
     res.status(400).json({ error: "Name must have at least 2 characters" });
