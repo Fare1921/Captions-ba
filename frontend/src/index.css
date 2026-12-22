@@ -52,7 +52,9 @@ a {
  
 button,
 .button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   min-height: 44px;
   padding: var(--space-2) var(--space-6);
@@ -103,6 +105,17 @@ textarea {
   font: inherit;
   box-sizing: border-box;
   background: var(--color-surface);
+}
+ 
+/* Safari ignores the height of a normal select, so we turn off its own look
+   and draw the arrow ourselves. Now it is as tall as the inputs. */
+select {
+  appearance: none;
+  padding-right: var(--space-12);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23475569' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--space-4) center;
+  cursor: pointer;
 }
  
 /* Visible focus for keyboard users. */
