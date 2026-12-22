@@ -61,9 +61,14 @@ app.get("/api/requests", async (req, res) => {
   }
 });
 
+function parseRequestId(value: string): number | null {
+  const id = Number(value);
+  return /^\d+$/.test(value) && id >= 1 && id <= 2147483647 ? id : null;
+}
+
 app.get("/api/requests/:id", async (req, res) => {
-  const id = Number(req.params.id);
-  if (!/^\d+$/.test(req.params.id) || id < 1 || id > 2147483647) {
+  const id = parseRequestId(req.params.id);
+  if (id === null) {
     res.status(400).json({ error: "Invalid request ID" });
     return;
   }
@@ -125,9 +130,56 @@ app.post("/api/requests", async (req, res) => {
   }
 });
 
-// express.json() rejects malformed bodies before the POST handler runs.
+app.patch("/api/requests/:id", async (req, res) => {
+  const id = parseRequestId(req.params.id);
+  if (id === null) {
+    res.status(400).json({ error: "Invalid request ID" });
+    return;
+  }
+
+  const { status } = req.body ?? {};
+  if (status !== "open" && status !== "in_progress" && status !== "done") {
+    res.status(400).json({ error: "Status must be open, in_progress or done" });
+    return;
+  }
+
+  try {
+    const request = await prisma.request.update({ where: { id }, data: { status } });
+    res.json(request);
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      res.status(404).json({ error: "Request not found" });
+      return;
+    }
+    res.status(500).json({ error: "Failed to update request" });
+  }
+});
+
+// Ownership checks require an authenticated user.
+app.delete("/api/requests/:id", async (req, res) => {
+  const id = parseRequestId(req.params.id);
+  if (id === null) {
+    res.status(400).json({ error: "Invalid request ID" });
+    return;
+  }
+
+  try {
+    await prisma.request.delete({ where: { id } });
+    res.status(204).end();
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      res.status(404).json({ error: "Request not found" });
+      return;
+    }
+    res.status(500).json({ error: "Failed to delete request" });
+  }
+});
+
+// express.json() rejects malformed bodies before the route handler runs.
 const requestBodyError: express.ErrorRequestHandler = (error, req, res, next) => {
-  if (req.method === "POST" && req.path === "/api/requests" && error.type === "entity.parse.failed") {
+  const create = req.method === "POST" && /^\/api\/requests\/?$/i.test(req.path);
+  const update = req.method === "PATCH" && /^\/api\/requests\/[^/]+\/?$/i.test(req.path);
+  if ((create || update) && error.type === "entity.parse.failed") {
     res.status(400).json({ error: "Request body must be a valid JSON object" });
     return;
   }
