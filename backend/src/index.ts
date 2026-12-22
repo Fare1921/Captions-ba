@@ -1,5 +1,5 @@
 import express from "express";
-import { Prisma, PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 
 const app = express();
 const prisma = new PrismaClient();
@@ -117,15 +117,18 @@ app.post("/api/requests", async (req, res) => {
   }
 
   try {
+    const requester = await prisma.user.findUnique({ where: { id: requesterId } });
+
+    if (!requester) {
+      res.status(400).json({ error: "Requester does not exist" });
+      return;
+    }
+
     const request = await prisma.request.create({
       data: { title: title.trim(), videoUrl, language: language.trim(), category, requesterId, note },
     });
     res.status(201).json(request);
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
-      res.status(400).json({ error: "Requester does not exist" });
-      return;
-    }
     res.status(500).json({ error: "Failed to create request" });
   }
 });
@@ -144,48 +147,48 @@ app.patch("/api/requests/:id", async (req, res) => {
   }
 
   try {
-    const request = await prisma.request.update({ where: { id }, data: { status } });
-    res.json(request);
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+    const existing = await prisma.request.findUnique({ where: { id } });
+
+    if (!existing) {
       res.status(404).json({ error: "Request not found" });
       return;
     }
+
+    const request = await prisma.request.update({ where: { id }, data: { status } });
+    res.json(request);
+  } catch (error) {
     res.status(500).json({ error: "Failed to update request" });
   }
 });
 
-// Ownership checks require an authenticated user.
 app.delete("/api/requests/:id", async (req, res) => {
   const id = parseRequestId(req.params.id);
+  const userId = Number(req.query.userId);
+
   if (id === null) {
     res.status(400).json({ error: "Invalid request ID" });
     return;
   }
 
   try {
-    await prisma.request.delete({ where: { id } });
-    res.status(204).end();
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+    const request = await prisma.request.findUnique({ where: { id } });
+
+    if (!request) {
       res.status(404).json({ error: "Request not found" });
       return;
     }
+
+    if (request.requesterId !== userId) {
+      res.status(403).json({ error: "Only the owner can delete this request" });
+      return;
+    }
+
+    await prisma.request.delete({ where: { id } });
+    res.status(204).end();
+  } catch (error) {
     res.status(500).json({ error: "Failed to delete request" });
   }
 });
-
-// express.json() rejects malformed bodies before the route handler runs.
-const requestBodyError: express.ErrorRequestHandler = (error, req, res, next) => {
-  const create = req.method === "POST" && /^\/api\/requests\/?$/i.test(req.path);
-  const update = req.method === "PATCH" && /^\/api\/requests\/[^/]+\/?$/i.test(req.path);
-  if ((create || update) && error.type === "entity.parse.failed") {
-    res.status(400).json({ error: "Request body must be a valid JSON object" });
-    return;
-  }
-  next(error);
-};
-app.use(requestBodyError);
 
 app.listen(PORT, (error) => {
   if (error) {
