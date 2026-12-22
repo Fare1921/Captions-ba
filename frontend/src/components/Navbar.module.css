@@ -1,0 +1,118 @@
+.header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+ 
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: min(100% - 2 * var(--space-6), var(--content-width));
+  margin: 0 auto;
+  padding: var(--space-3) 0;
+}
+ 
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+ 
+.logoMark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.85rem;
+}
+ 
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+ 
+/* Round profile icon: soft blue circle, solid blue on hover. */
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+ 
+.avatar:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+ 
+/* BS/EN switch: a grey track with a blue pill that slides left or right. */
+.switch {
+  position: relative;
+  display: flex;
+  padding: var(--space-1);
+  margin-left: var(--space-2);
+  border-radius: 999px;
+  background: var(--color-border);
+}
+ 
+.pill {
+  position: absolute;
+  top: var(--space-1);
+  left: var(--space-1);
+  width: 52px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  transition: transform 0.25s ease;
+}
+ 
+.pillRight {
+  transform: translateX(52px);
+}
+ 
+.option {
+  position: relative; /* sits above the pill */
+  width: 52px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  transition: color 0.25s ease;
+}
+ 
+.option:hover {
+  background: transparent;
+  color: var(--color-text);
+}
+ 
+.option.active,
+.option.active:hover {
+  color: #fff;
+}
+ 
+/* Narrow screens: logo on top, buttons in a row below it. */
+@media (max-width: 600px) {
+  .nav {
+    justify-content: center;
+  }
+ 
+  .links {
+    justify-content: center;
+  }
+}
+ 
