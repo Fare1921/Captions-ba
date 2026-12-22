@@ -1,0 +1,35 @@
+.profile {
+    max-width: 420px;
+    margin: var(--space-8) auto;
+    text-align: center;
+  }
+   
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto var(--space-4);
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 1.8rem;
+    font-weight: 800;
+  }
+   
+  .profile h1 {
+    margin: 0 0 var(--space-2);
+  }
+   
+  .role {
+    margin: 0 0 var(--space-6);
+    color: var(--color-muted);
+  }
+   
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+   

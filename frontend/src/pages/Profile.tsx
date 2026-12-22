@@ -1,6 +1,7 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import useLanguage from "../hooks/useLanguage";
 import useUser from "../hooks/useUser";
+import styles from "./Profile.module.css";
  
 const TEXT = {
   bs: {
@@ -11,6 +12,7 @@ const TEXT = {
     volunteer: "Volonter",
     viewer: "Korisnik koji traži titlove",
     requests: "Pogledaj zahtjeve",
+    logout: "Odjava",
   },
   en: {
     notLoggedIn: "You are not logged in.",
@@ -20,13 +22,20 @@ const TEXT = {
     volunteer: "Volunteer",
     viewer: "Person who needs subtitles",
     requests: "See requests",
+    logout: "Log out",
   },
 };
  
 export default function Profile() {
-  const { user } = useUser();
+  const { user, setUser } = useUser();
   const { lang } = useLanguage();
+  const navigate = useNavigate();
   const t = TEXT[lang];
+ 
+  const handleLogout = () => {
+    setUser(null);
+    navigate("/");
+  };
  
   if (!user) {
     return (
@@ -37,14 +46,25 @@ export default function Profile() {
   }
  
   return (
-    <section>
+    <section className={`card ${styles.profile}`}>
+      {/* First letter of the name in a big circle. */}
+      <div className={styles.avatar} aria-hidden="true">
+        {user.name.charAt(0).toUpperCase()}
+      </div>
       <h1>
         {t.hello}, {user.name}
       </h1>
-      <p>
+      <p className={styles.role}>
         {t.role}: {user.role === "volunteer" ? t.volunteer : t.viewer}
       </p>
-      <Link to="/requests">{t.requests}</Link>
+      <div className={styles.actions}>
+        <Link to="/requests" className="button">
+          {t.requests}
+        </Link>
+        <button type="button" className="secondary" onClick={handleLogout}>
+          {t.logout}
+        </button>
+      </div>
     </section>
   );
 }
