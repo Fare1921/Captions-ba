@@ -43,6 +43,46 @@ app.post("/api/users", async (req, res) => {
   }
 });
 
+app.get("/api/requests", async (req, res) => {
+  const { status, language } = req.query;
+
+  try {
+    const requests = await prisma.request.findMany({
+      where: {
+        status: typeof status === "string" ? status : undefined,
+        language: typeof language === "string" ? language : undefined,
+      },
+      orderBy: { createdAt: "desc" },
+      include: { requester: true },
+    });
+    res.json(requests);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch requests" });
+  }
+});
+
+app.get("/api/requests/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!/^\d+$/.test(req.params.id) || id < 1 || id > 2147483647) {
+    res.status(400).json({ error: "Invalid request ID" });
+    return;
+  }
+
+  try {
+    const request = await prisma.request.findUnique({
+      where: { id },
+      include: { requester: true },
+    });
+    if (!request) {
+      res.status(404).json({ error: "Request not found" });
+      return;
+    }
+    res.json(request);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch request" });
+  }
+});
+
 app.listen(PORT, (error) => {
   if (error) {
     console.error(`Could not start server: port ${PORT} is already in use.`);
