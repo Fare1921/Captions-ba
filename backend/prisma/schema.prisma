@@ -13,4 +13,18 @@ model User {
   name      String
   role      String
   createdAt DateTime @default(now())
+  requests Request[]
+}
+
+model Request {
+  id          Int      @id @default(autoincrement())
+  title       String
+  videoUrl    String
+  language    String
+  category    String
+  status      String   @default("open")
+  note        String?
+  createdAt   DateTime @default(now())
+  requesterId Int
+  requester   User     @relation(fields: [requesterId], references: [id])
 }
