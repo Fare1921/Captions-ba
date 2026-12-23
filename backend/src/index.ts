@@ -1,5 +1,6 @@
 import express from "express";
 import { PrismaClient } from "@prisma/client";
+import { isValidSrt } from "./srt.js";
 
 const app = express();
 const prisma = new PrismaClient();
@@ -10,6 +11,104 @@ app.use(express.json());
 // Health check: lets us confirm the API is running.
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
+});
+ 
+// POST /api/requests/:id/subtitles -> upload subtitles for a request
+app.post("/api/requests/:id/subtitles", async (req, res) => {
+  const requestId = parseRequestId(req.params.id);
+if (requestId === null) {
+  res.status(400).json({ error: "Invalid request ID" });
+  return;
+}
+  const { srtText, language, volunteerId } = req.body ?? {};
+
+  if (
+  typeof volunteerId !== "number" ||
+  !Number.isInteger(volunteerId) ||
+  volunteerId < 1
+) {
+  res.status(400).json({ error: "Valid volunteerId is required" });
+  return;
+}
+
+  // Validate SRT text
+  if (typeof srtText !== "string" || !isValidSrt(srtText)) {
+    res.status(400).json({ error: "Invalid SRT file" });
+    return;
+  }
+
+  // Validate language
+  if (typeof language !== "string" || language.trim() === "") {
+    res.status(400).json({ error: "Language is required" });
+    return;
+  }
+
+  try {
+    // Check if request exists
+    const existingRequest = await prisma.request.findUnique({
+      where: { id: requestId },
+    });
+
+    if (!existingRequest) {
+      res.status(404).json({ error: "Request not found" });
+      return;
+    }
+
+    // Check if user exists and is a volunteer
+    const volunteer = await prisma.user.findUnique({
+      where: { id: volunteerId },
+    });
+
+    if (!volunteer || volunteer.role !== "volunteer") {
+      res.status(403).json({ error: "User is not a volunteer" });
+      return;
+    }
+
+    // Create subtitle
+    const subtitle = await prisma.subtitle.create({
+      data: {
+        srtText,
+        language: language.trim(),
+        requestId,
+        volunteerId,
+      },
+    });
+
+    // Mark request as completed
+    await prisma.request.update({
+      where: { id: requestId },
+      data: { status: "done" },
+    });
+
+    res.status(201).json(subtitle);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to upload subtitles" });
+  }
+});
+
+// GET /api/subtitles/:id -> fetch one subtitle
+app.get("/api/subtitles/:id", async (req, res) => {
+  const id = Number(req.params.id);
+
+  try {
+    const subtitle = await prisma.subtitle.findUnique({
+      where: { id },
+      include: {
+        request: true,
+        volunteer: true,
+      },
+    });
+
+    if (!subtitle) {
+      res.status(404).json({ error: "Subtitle not found" });
+      return;
+    }
+
+    res.json(subtitle);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch subtitle" });
+  }
 });
 
 // GET /api/users -> all users
