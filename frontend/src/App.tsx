@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import Profile from "./pages/Profile";
 import Requests from "./pages/Requests";
 import NewRequest from "./pages/NewRequest";
+import RequestDetail from "./pages/RequestDetail";
 import type { Lang, User } from "./types";
  
 const STORAGE_KEY = "captions.user";
@@ -49,6 +50,7 @@ export default function App() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/requests" element={<Requests />} />
             <Route path="/requests/new" element={<NewRequest />} />
+            <Route path="/requests/:id" element={<RequestDetail />} />
           </Routes>
         </main>
       </UserContext>
