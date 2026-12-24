@@ -13,7 +13,6 @@ app.use(express.json());
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
-
 function parseRequestId(value: string): number | null {
   const id = Number(value);
   return /^\d+$/.test(value) && id >= 1 && id <= 2147483647 ? id : null;
