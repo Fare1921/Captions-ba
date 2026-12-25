@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import StatusBadge from "../components/StatusBadge";
 import useLanguage from "../hooks/useLanguage";
@@ -57,7 +57,7 @@ export default function RequestDetail() {
       setRequest(null);
       setError(null);
       try {
-        const res = await fetch(`/api/requests/${encodeURIComponent(id ?? "")}`);
+        const res = await fetch(`/api/requests/${id}`);
         if (res.status === 404 || res.status === 400) {
           if (active) setError("notFound");
           return;
@@ -97,15 +97,19 @@ export default function RequestDetail() {
     }
   };
 
-  const deleteRequest = async (event: MouseEvent<HTMLButtonElement>) => {
-    if (!request || !user || busy || !window.confirm(t.confirmDelete)) return;
-    const button = event.currentTarget;
+  const deleteRequest = async () => {
+    if (!request || !user || busy || !confirm(t.confirmDelete)) return;
     setBusy(true);
     setError(null);
+
     try {
-      const res = await fetch(`/api/requests/${request.id}?userId=${user.id}`, { method: "DELETE" });
+      const res = await fetch(
+        `/api/requests/${request.id}?userId=${user.id}`,
+        { method: "DELETE" }
+      );
+
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      if (button.isConnected) navigate("/requests");
+      navigate("/requests");
     } catch {
       setError("deleteError");
     } finally {
