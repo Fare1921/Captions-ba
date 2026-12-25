@@ -16,7 +16,14 @@ const LANG_KEY = "captions.lang";
  
 function loadUser(): User | null {
   const saved = localStorage.getItem(STORAGE_KEY);
-  return saved ? (JSON.parse(saved) as User) : null;
+  if (!saved) return null;
+  try {
+    return JSON.parse(saved) as User;
+  } catch {
+    // Broken data in localStorage: forget it instead of crashing the page.
+    localStorage.removeItem(STORAGE_KEY);
+    return null;
+  }
 }
  
 function loadLang(): Lang {

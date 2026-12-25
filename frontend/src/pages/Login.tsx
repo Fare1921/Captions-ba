@@ -35,14 +35,15 @@ export default function Login() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [role, setRole] = useState<Role>("viewer");
-  const [error, setError] = useState("");
+  // Keep only which error it is; the text is picked in the chosen language when shown.
+  const [error, setError] = useState<"" | "nameError" | "failed">("");
   const [submitting, setSubmitting] = useState(false);
   const t = TEXT[lang];
  
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (name.trim().length < 2) {
-      setError(t.nameError);
+      setError("nameError");
       return;
     }
  
@@ -59,7 +60,7 @@ export default function Login() {
       setUser(user);
       navigate("/profile");
     } catch {
-      setError(t.failed);
+      setError("failed");
     } finally {
       setSubmitting(false);
     }
@@ -82,7 +83,7 @@ export default function Login() {
  
         {error && (
           <p className="error" role="alert">
-            {error}
+            {t[error]}
           </p>
         )}
  
