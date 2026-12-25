@@ -1,45 +1,80 @@
+/* Hero: text on the left, demo video on the right. */
 .hero {
-    max-width: 720px;
-    padding: var(--space-8) 0 var(--space-12);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) 0 var(--space-12);
+}
+
+.eyebrow {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.title {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  margin: var(--space-4) 0;
+}
+
+.lead {
+  font-size: 1.15rem;
+  color: var(--color-muted);
+  margin-bottom: var(--space-8);
+}
+
+.demo {
+  margin: 0;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  background: #000;
+  box-shadow: var(--shadow);
+}
+
+/* Bigger, easier to read captions inside the video. */
+.video::cue {
+  font-size: 1.1rem;
+  background: rgb(0 0 0 / 0.8);
+}
+
+.demoCaption {
+  margin-top: var(--space-2);
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-6);
+  list-style: none;
+  padding: 0;
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* Narrow screens: video below the text. */
+@media (max-width: 800px) {
+  .hero {
+    grid-template-columns: 1fr;
   }
-   
-  .eyebrow {
-    display: inline-block;
-    padding: var(--space-1) var(--space-3);
-    border-radius: 999px;
-    background: var(--color-primary-soft);
-    color: var(--color-primary);
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
-   
-  .title {
-    font-size: clamp(2.2rem, 5vw, 3.4rem);
-    margin: var(--space-4) 0;
-  }
-   
-  .lead {
-    font-size: 1.15rem;
-    color: var(--color-muted);
-    margin-bottom: var(--space-8);
-  }
-   
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: var(--space-6);
-    list-style: none;
-    padding: 0;
-  }
-   
-  .number {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--color-primary-soft);
-    color: var(--color-primary);
-    font-weight: 700;
-  }
-   
+}
