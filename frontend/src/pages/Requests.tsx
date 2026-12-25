@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import RequestCard from "../components/RequestCard";
 import useLanguage from "../hooks/useLanguage";
+import useUser from "../hooks/useUser";
 import type { CaptionRequest } from "../types";
 import styles from "./Requests.module.css";
 
@@ -50,6 +51,7 @@ export default function Requests() {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("newest");
   const { lang } = useLanguage();
+  const { user } = useUser();
   const t = TEXT[lang];
 
   useEffect(() => {
@@ -88,7 +90,10 @@ export default function Requests() {
     <section>
       <div className={styles.header}>
         <h1>{t.title}</h1>
-        <Link to="/requests/new" className="button">{t.newRequest}</Link>
+        {/* Volunteers make subtitles, they do not post requests. */}
+        {user?.role !== "volunteer" && (
+          <Link to="/requests/new" className="button">{t.newRequest}</Link>
+        )}
       </div>
 
       <div className={styles.filters}>

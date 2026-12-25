@@ -253,6 +253,12 @@ app.post("/api/requests", async (req, res) => {
       return;
     }
 
+    // Only people who need subtitles post requests; volunteers create subtitles.
+    if (requester.role !== "viewer") {
+      res.status(403).json({ error: "Only viewers can create requests" });
+      return;
+    }
+
     const request = await prisma.request.create({
       data: {
         title: title.trim(),
