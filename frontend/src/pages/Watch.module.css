@@ -1,0 +1,58 @@
+
+.player {
+  position: relative;
+  background: #000;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+/* The caption sits on top of the video, near the bottom. */
+.caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.caption span {
+  display: inline-block;
+  max-width: 90%;
+  padding: var(--space-1) var(--space-3);
+  background: rgb(0 0 0 / 0.8);
+  color: #fff;
+  border-radius: 6px;
+  white-space: pre-line;
+}
+
+.small {
+  font-size: 1rem;
+}
+
+.medium {
+  font-size: 1.5rem;
+}
+
+.large {
+  font-size: 2.2rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.controls label {
+  margin: 0;
+}
