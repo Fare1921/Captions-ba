@@ -41,4 +41,5 @@ export type CaptionRequest = {
   createdAt: string;
   requesterId: number;
   requester: User;
+  subtitles?: Subtitle[];
 };

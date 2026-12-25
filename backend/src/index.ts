@@ -185,12 +185,19 @@ app.get("/api/requests/:id", async (req, res) => {
     return;
   }
 
-  try {
+    try {
     const request = await prisma.request.findUnique({
       where: { id },
-      include: { requester: true },
+      include: {
+        requester: true,
+        subtitles: {
+          include: {
+            volunteer: true,
+          },
+        },
+      },
     });
-
+    
     if (!request) {
       res.status(404).json({ error: "Request not found" });
       return;
