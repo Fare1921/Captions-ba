@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import LanguageContext from "./contexts/LanguageContext";
 import UserContext from "./contexts/UserContext";
 import Home from "./pages/Home";
+import Watch from "./pages/Watch";
 import Login from "./pages/Login";
 import Profile from "./pages/Profile";
 import Requests from "./pages/Requests";
@@ -53,6 +54,7 @@ export default function App() {
         <main>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/watch/:id" element={<Watch />} />
             <Route path="/login" element={<Login />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/requests" element={<Requests />} />

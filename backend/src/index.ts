@@ -13,6 +13,7 @@ app.use(express.json());
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
+
 function parseRequestId(value: string): number | null {
   const id = Number(value);
   return /^\d+$/.test(value) && id >= 1 && id <= 2147483647 ? id : null;
@@ -78,6 +79,9 @@ app.post("/api/requests/:id/subtitles", async (req, res) => {
         language: language.trim(),
         requestId,
         volunteerId,
+      },
+      include: {
+        volunteer: true,
       },
     });
 
@@ -188,7 +192,14 @@ app.get("/api/requests/:id", async (req, res) => {
   try {
     const request = await prisma.request.findUnique({
       where: { id },
-      include: { requester: true },
+      include: {
+        requester: true,
+        subtitles: {
+          include: {
+            volunteer: true,
+          },
+        },
+      },
     });
 
     if (!request) {
