@@ -7,6 +7,8 @@ const TEXT = {
   bs: {
     loginFirst: "Za novi zahtjev se prvo",
     login: "prijavi",
+    volunteerOnly: "Volonteri ne postavljaju zahtjeve, nego prave titlove.",
+    seeRequests: "Pogledaj zahtjeve",
     titleError: "Naslov mora imati najmanje 3 znaka.",
     urlError: "Link videa mora počinjati s http.",
     failed: "Zahtjev nije sačuvan. Pokušaj ponovo.",
@@ -26,6 +28,8 @@ const TEXT = {
   en: {
     loginFirst: "To post a request, first",
     login: "log in",
+    volunteerOnly: "Volunteers do not post requests, they create subtitles.",
+    seeRequests: "See requests",
     titleError: "Title must have at least 3 characters.",
     urlError: "Video link must start with http.",
     failed: "The request was not saved. Please try again.",
@@ -61,6 +65,14 @@ export default function NewRequest() {
     return (
       <p>
         {t.loginFirst} <Link to="/login">{t.login}</Link>.
+      </p>
+    );
+  }
+
+  if (user.role === "volunteer") {
+    return (
+      <p>
+        {t.volunteerOnly} <Link to="/requests">{t.seeRequests}</Link>
       </p>
     );
   }
