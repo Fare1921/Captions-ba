@@ -17,7 +17,7 @@ const TEXT = {
     bosnian: "Bosanski",
     english: "Engleski",
     valid: "Fajl je ispravan",
-    lines: "broj linija titla:",
+    lines: "broj linija",
     submit: "Pošalji titl",
     submitting: "Šaljem...",
   },
@@ -32,7 +32,7 @@ const TEXT = {
     bosnian: "Bosnian",
     english: "English",
     valid: "File is valid",
-    lines: "caption lines:",
+    lines: "lines",
     submit: "Upload subtitles",
     submitting: "Sending...",
   },
@@ -157,7 +157,14 @@ export default function UploadSubtitle({ requestId, onUploaded }: Props) {
             background: "var(--surface, #f8fafc)",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              minWidth: 0,
+            }}
+          >
             <span style={{ fontSize: 24 }}>📄</span>
             <div style={{ minWidth: 0 }}>
               <div
@@ -171,7 +178,7 @@ export default function UploadSubtitle({ requestId, onUploaded }: Props) {
                 {fileName}
               </div>
               <small style={{ color: "var(--muted, #64748b)" }}>
-                {t.valid} · {cueCount} {t.lines}
+                {t.valid} · {t.lines}: {cueCount}
               </small>
             </div>
           </div>

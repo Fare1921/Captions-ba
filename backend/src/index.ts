@@ -13,6 +13,7 @@ app.use(express.json());
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
+
 function parseRequestId(value: string): number | null {
   const id = Number(value);
   return /^\d+$/.test(value) && id >= 1 && id <= 2147483647 ? id : null;
@@ -72,17 +73,17 @@ app.post("/api/requests/:id/subtitles", async (req, res) => {
     }
 
     // Create subtitle
-  const subtitle = await prisma.subtitle.create({
-  data: {
-    srtText,
-    language: language.trim(),
-    requestId,
-    volunteerId,
-  },
-  include: {
-    volunteer: true,
-  },
-});
+    const subtitle = await prisma.subtitle.create({
+      data: {
+        srtText,
+        language: language.trim(),
+        requestId,
+        volunteerId,
+      },
+      include: {
+        volunteer: true,
+      },
+    });
 
     // Mark request as completed
     await prisma.request.update({
@@ -188,7 +189,7 @@ app.get("/api/requests/:id", async (req, res) => {
     return;
   }
 
-    try {
+  try {
     const request = await prisma.request.findUnique({
       where: { id },
       include: {

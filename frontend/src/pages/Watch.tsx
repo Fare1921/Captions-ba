@@ -17,6 +17,8 @@ const TEXT = {
     small: "Mala",
     medium: "Srednja",
     large: "Velika",
+    fullscreen: "Cijeli ekran",
+    exitFullscreen: "Izađi iz cijelog ekrana",
     youtubeHint:
       'Za YouTube: pusti video i u istom trenutku klikni "Pokreni titl".',
     back: "← Nazad na zahtjev",
@@ -31,6 +33,8 @@ const TEXT = {
     small: "Small",
     medium: "Medium",
     large: "Large",
+    fullscreen: "Fullscreen",
+    exitFullscreen: "Exit fullscreen",
     youtubeHint:
       'For YouTube: play the video and click "Start captions" at the same moment.',
     back: "← Back to the request",
@@ -74,18 +78,13 @@ export default function Watch() {
   // Keep fullscreen state synchronized with the browser.
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setFullscreen(
-        document.fullscreenElement === playerRef.current
-      );
+      setFullscreen(document.fullscreenElement === playerRef.current);
     };
 
     document.addEventListener("fullscreenchange", handleFullscreenChange);
 
     return () => {
-      document.removeEventListener(
-        "fullscreenchange",
-        handleFullscreenChange
-      );
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
     };
   }, []);
 
@@ -135,9 +134,7 @@ export default function Watch() {
         className={styles.player}
         onDoubleClick={(e) => {
           // Avoid triggering fullscreen when interacting with video controls.
-          if (
-            (e.target as HTMLElement).closest("button")
-          ) {
+          if ((e.target as HTMLElement).closest("button")) {
             return;
           }
 
@@ -157,8 +154,6 @@ export default function Watch() {
             src={videoUrl}
             controls
             onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
           />
         )}
 
@@ -213,7 +208,7 @@ export default function Watch() {
           className="secondary"
           onClick={toggleFullscreen}
         >
-          {fullscreen ? "Exit fullscreen" : "Fullscreen"}
+          {fullscreen ? t.exitFullscreen : t.fullscreen}
         </button>
       </div>
 
