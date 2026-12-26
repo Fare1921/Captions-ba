@@ -72,14 +72,17 @@ app.post("/api/requests/:id/subtitles", async (req, res) => {
     }
 
     // Create subtitle
-    const subtitle = await prisma.subtitle.create({
-      data: {
-        srtText,
-        language: language.trim(),
-        requestId,
-        volunteerId,
-      },
-    });
+  const subtitle = await prisma.subtitle.create({
+  data: {
+    srtText,
+    language: language.trim(),
+    requestId,
+    volunteerId,
+  },
+  include: {
+    volunteer: true,
+  },
+});
 
     // Mark request as completed
     await prisma.request.update({
@@ -197,7 +200,7 @@ app.get("/api/requests/:id", async (req, res) => {
         },
       },
     });
-    
+
     if (!request) {
       res.status(404).json({ error: "Request not found" });
       return;
