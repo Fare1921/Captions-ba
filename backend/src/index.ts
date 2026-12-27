@@ -7,7 +7,7 @@ const app = express();
 const prisma = new PrismaClient();
 const PORT = 3001;
 
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 
 // Health check: lets us confirm the API is running.
 app.get("/api/health", (req, res) => {
